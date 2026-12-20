@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndiNeuroMitoDB v1.0 | Indian Neurological mtDNA Database</title>
+  <link rel="stylesheet" href="https://datatables.net" />
+  <style>
+    :root { --primary: #0f4c81; --accent: #1b7fbd; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+    header { background: linear-gradient(135deg, #0f4c81, #1e3a8a); color: white; padding: 28px 24px; }
+    header h1 { margin: 0 0 6px 0; font-size: 1.85rem; }
+    header p { margin: 0; opacity: 0.92; max-width: 850px; line-height: 1.45; }
+    .container { max-width: 1380px; margin: 20px auto; padding: 0 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: var(--card); border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 4px solid var(--accent); }
+    .stat-card h3 { margin: 0; font-size: 1.65rem; color: var(--primary); }
+    .stat-card span { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+    .controls { background: var(--card); padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .controls select, .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.9rem; }
+    .btn { background: var(--primary); color: white; border: none; cursor: pointer; text-decoration: none; font-weight: 500; }
+    .btn:hover { background: var(--accent); }
+    .table-box { background: var(--card); padding: 18px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow-x: auto; }
+    table.dataTable thead th { background: #f1f5f9; color: #0f172a; font-size: 0.85rem; }
+    table.dataTable tbody td { font-size: 0.84rem; vertical-align: top; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.76rem; font-weight: 600; }
+    .badge-pm2 { background: #fef3c7; color: #92400e; }
+    .badge-ba1 { background: #dcfce7; color: #166534; }
+    .badge-path { background: #fee2e2; color: #991b1b; }
+    footer { text-align: center; padding: 20px; color: #64748b; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="margin:0 auto;">
+      <h1>IndiNeuroMitoDB v1.0</h1>
+      <p>Population-contextualized curation of Indian neurological mitochondrial DNA (mtDNA) variants aligned to rCRS (NC_012920.1), gnomAD South Asian (SAS) frequencies, and ClinGen Mitochondrial VCEP ACMG/AMP guidelines.</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card"><h3 id="stat-total">...</h3><span>Strictly Indian-Verified Variants</span></div>
+      <div class="stat-card"><h3 id="stat-pm2">...</h3><span>Rare Candidates (PM2_Supporting)</span></div>
+      <div class="stat-card"><h3 id="stat-benign">...</h3><span>High-AF SAS Markers (BA1 / BS1)</span></div>
+      <div class="stat-card"><h3 id="stat-mmnd">...</h3><span>South Indian MMND Variants</span></div>
+    </div>
+
+    <div class="controls">
+      <label><strong>Phenotype:</strong>
+        <select id="filter-pheno">
+          <option value="">All Neurological Phenotypes</option>
+          <option value="LHON">LHON (Leber Hereditary Optic Neuropathy)</option>
+          <option value="Madras Motor Neuron">Madras Motor Neuron Disease (MMND)</option>
+          <option value="MELAS">MELAS</option>
+          <option value="Leigh">Leigh Syndrome</option>
+          <option value="Parkinson">Parkinsonism / Parkinson's</option>
+          <option value="Ataxia">Ataxia</option>
+        </select>
+      </label>
+      <label><strong>ClinGen Code:</strong>
+        <select id="filter-code">
+          <option value="">All Frequency Codes</option>
+          <option value="PM2_Supporting">PM2_Supporting (Rare / Absent in SAS)</option>
+          <option value="BA1">BA1 (Stand-Alone Benign &gt;1% SAS)</option>
+          <option value="BS1">BS1 (Strong Benign 0.5–1% SAS)</option>
+        </select>
+      </label>
+      <a class="btn" href="IndiNeuroMitoDB_v1.0_COMPLETE_NO_BLANKS.csv" download>Download CSV (v1.0)</a>
+      <a class="btn" style="background:#334155;" href="https://github.com" target="_blank">GitHub Repository</a>
+    </div>
+
+    <div class="table-box">
+      <table id="mito-table" class="display" style="width:100%">
+        <thead>
+          <tr>
+            <th>Variant (rCRS)</th>
+            <th>Locus</th>
+            <th>Region</th>
+            <th>Neurological Phenotype</th>
+            <th>gnomAD SAS (Hom / Het)</th>
+            <th>ClinGen Code</th>
+            <th>Indian Haplogroup Flag</th>
+            <th>In Silico Score</th>
+            <th>Cohort Origin &amp; Clinical Note</th>
+            <th>PMID</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>IndiNeuroMitoDB v1.0 &bull; Curated for South Asian Clinical Neurogenetics &bull; Mapped to rCRS (NC_012920.1)</footer>
+
+  <script src="https://jquery.com"></script>
+  <script src="https://datatables.net"></script>
+  <script src="https://cloudflare.com"></script>
+  <script>
+    Papa.parse("IndiNeuroMitoDB_v1.0_COMPLETE_NO_BLANKS.csv", {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: function(results) {
+        const rows = results.data;
+        document.getElementById("stat-total").textContent = rows.length;
+        document.getElementById("stat-pm2").textContent = rows.filter(r => (r.ClinGen_mtDNA_Codes || "").includes("PM2")).length;
+        document.getElementById("stat-benign").textContent = rows.filter(r => (r.ClinGen_mtDNA_Codes || "").includes("BA1") || (r.ClinGen_mtDNA_Codes || "").includes("BS1")).length;
+        document.getElementById("stat-mmnd").textContent = rows.filter(r => (r.Neuro_Phenotype || "").includes("Madras Motor Neuron")).length;
+
+        const tbody = document.querySelector("#mito-table tbody");
+        rows.forEach(r => {
+          const code = r.ClinGen_mtDNA_Codes || "";
+          let badge = code;
+          if (code.includes("PM2")) badge = `<span class="badge badge-pm2">${code}</span>`;
+          else if (code.includes("BA1") || code.includes("BS1")) badge = `<span class="badge badge-ba1">${code}</span>`;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${r.Variant_rCRS || ""}</strong></td>
+            <td>${r.Locus || ""}</td>
+            <td>${r.Region_Type || ""}</td>
+            <td>${r.Neuro_Phenotype || ""}</td>
+            <td>${r.gnomAD_SAS_Homoplasmic_AF || "0"} / ${r.gnomAD_SAS_Heteroplasmic_AF || "0"}</td>
+            <td>${badge}</td>
+            <td>${r.Indian_Haplogroup_Flag || ""}</td>
+            <td>${r.InSilico_Score || ""}</td>
+            <td><strong>${r.Indian_Cohort_Origin || ""}</strong>: ${r.Indian_Clinical_Note || ""}</td>
+            <td>${r.PMID_or_DOI || ""}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const table = $("#mito-table").DataTable({ pageLength: 25, order: [] });
+        $("#filter-pheno").on("change", function() { table.column(3).search(this.value).draw(); });
+        $("#filter-code").on("change", function() { table.column(5).search(this.value).draw(); });
+      }
+    });
+  </script>
+</body>
+</html>

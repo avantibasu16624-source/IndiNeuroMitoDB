@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use IndiNeuroMitoDB in your research, please cite it using the metadata below."
+type: dataset
+title: "IndiNeuroMitoDB: Literature-Curated Indian Neuro-Mitochondrial DNA Variant Database (v0.9)"
+version: "0.9"
+date-released: "2026-12-21"
+license: CC-BY-4.0
+authors:
+  - family-names: "[Your Last Name]"
+    given-names: "[Your First Name]"
+keywords:
+  - mitochondrial DNA
+  - Indian population genetics
+  - neurogenetics
+  - LHON
+  - Leigh syndrome
+  - Madras Motor Neuron Disease
+  - gnomAD South Asian
+  - ClinGen mtDNA
